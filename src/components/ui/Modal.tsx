@@ -7,10 +7,18 @@ interface ModalProps {
   onClose: () => void;
   title: string;
   subtitle?: string;
+  maxWidthClass?: string;
   children: ReactNode;
 }
 
-const Modal = ({ isOpen, onClose, title, subtitle, children }: ModalProps) => {
+const Modal = ({
+  isOpen,
+  onClose,
+  title,
+  subtitle,
+  maxWidthClass = "max-w-2xl",
+  children,
+}: ModalProps) => {
   useEffect(() => {
     if (!isOpen) return;
 
@@ -38,7 +46,7 @@ const Modal = ({ isOpen, onClose, title, subtitle, children }: ModalProps) => {
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
           transition={{ duration: 0.2 }}
-          className="fixed inset-0 z-[100] flex items-center justify-center p-4 sm:p-6 bg-black/75 backdrop-blur-md"
+          className="fixed inset-0 z-[100] flex items-center justify-center p-4 sm:p-6 bg-black/80 backdrop-blur-md"
           onClick={onClose}
           role="dialog"
           aria-modal="true"
@@ -46,21 +54,34 @@ const Modal = ({ isOpen, onClose, title, subtitle, children }: ModalProps) => {
           data-lenis-prevent
         >
           <motion.div
-            initial={{ opacity: 0, scale: 0.94, y: 18 }}
+            initial={{ opacity: 0, scale: 0.93, y: 20 }}
             animate={{ opacity: 1, scale: 1, y: 0 }}
             exit={{ opacity: 0, scale: 0.95, y: 12 }}
-            transition={{ duration: 0.24, ease: "easeOut" }}
+            transition={{ type: "spring", stiffness: 290, damping: 26 }}
             onClick={(event) => event.stopPropagation()}
-            className="relative w-full max-w-[560px] max-h-[90vh] overflow-y-auto rounded-2xl bg-[#1a0b2c]/95 border border-secondary/35 shadow-[0_24px_80px_rgba(0,246,255,0.2)] p-6 sm:p-8 text-white"
+            className={`relative w-full ${maxWidthClass} max-h-[90vh] flex flex-col overflow-hidden rounded-3xl bg-[#150825]/95 backdrop-blur-xl border border-secondary/35 shadow-[0_28px_90px_rgba(0,246,255,0.22)] text-white`}
           >
-            {/* Subtle top glow */}
-            <div className="pointer-events-none absolute -top-20 -right-20 w-48 h-48 rounded-full bg-p1nk/25 blur-3xl" />
+            {/* Top vibrant cyan-to-pink accent hairline */}
+            <div
+              aria-hidden="true"
+              className="h-[2px] w-full shrink-0 bg-gradient-to-r from-secondary via-p1nk to-secondary"
+            />
 
-            <div className="relative flex items-start justify-between gap-4 pb-5 border-b border-white/10">
-              <div>
+            {/* Clipped ambient glow layer (eliminates horizontal scrollbars completely) */}
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute inset-0 overflow-hidden rounded-3xl"
+            >
+              <div className="absolute -top-24 -right-24 w-60 h-60 rounded-full bg-p1nk/25 blur-[90px]" />
+              <div className="absolute -bottom-24 -left-24 w-60 h-60 rounded-full bg-secondary/20 blur-[90px]" />
+            </div>
+
+            {/* Header */}
+            <div className="relative z-10 flex items-start justify-between gap-4 px-6 sm:px-8 pt-6 pb-5 border-b border-white/10 shrink-0">
+              <div className="min-w-0">
                 <h3
                   id="modal-heading"
-                  className="font-poppins font-semibold text-[22px] sm:text-[26px] leading-tight text-white"
+                  className="font-poppins font-bold text-[22px] sm:text-[26px] leading-tight text-white"
                 >
                   {title}
                 </h3>
@@ -73,13 +94,16 @@ const Modal = ({ isOpen, onClose, title, subtitle, children }: ModalProps) => {
                 type="button"
                 onClick={onClose}
                 aria-label="Close modal"
-                className="shrink-0 w-9 h-9 rounded-full bg-white/10 hover:bg-secondary/20 border border-white/15 hover:border-secondary/50 flex items-center justify-center text-white hover:text-secondary transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-secondary cursor-pointer"
+                className="shrink-0 w-10 h-10 rounded-full bg-white/[0.08] hover:bg-secondary/20 border border-white/15 hover:border-secondary/60 flex items-center justify-center text-white hover:text-secondary hover:rotate-90 transition-all duration-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-secondary cursor-pointer"
               >
                 <X className="w-5 h-5" aria-hidden="true" />
               </button>
             </div>
 
-            <div className="relative pt-6">{children}</div>
+            {/* Scrollable Body (strictly no horizontal scroll) */}
+            <div className="relative z-10 overflow-y-auto overflow-x-hidden px-6 sm:px-8 py-6">
+              {children}
+            </div>
           </motion.div>
         </motion.div>
       )}

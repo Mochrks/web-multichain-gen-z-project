@@ -1,8 +1,10 @@
 import { useState, type FormEvent } from "react";
 import {
+  ArrowRight,
   Check,
   Copy,
   Layers,
+  Lock,
   LogOut,
   QrCode,
   ShieldCheck,
@@ -23,6 +25,30 @@ import { closeModal, openModal, showToast } from "../../store/slices/uiSlice";
 import type { ChainNetwork, WalletProvider } from "../../types";
 
 const formatAddress = (address: string) => `${address.slice(0, 6)}...${address.slice(-4)}`;
+
+const PROVIDER_META: Record<
+  WalletProvider,
+  { subtitle: string; badge?: string; gradient: string }
+> = {
+  MetaMask: {
+    subtitle: "EVM & Layer-2 Networks",
+    badge: "Popular",
+    gradient: "from-amber-400/25 to-orange-500/25 text-amber-300 border-amber-400/35",
+  },
+  Phantom: {
+    subtitle: "Solana & Multi-Chain",
+    badge: "Fast",
+    gradient: "from-violet-400/25 to-fuchsia-500/25 text-violet-300 border-violet-400/35",
+  },
+  WalletConnect: {
+    subtitle: "Scan via Mobile Wallet",
+    gradient: "from-sky-400/25 to-cyan-500/25 text-sky-300 border-sky-400/35",
+  },
+  "Coinbase Wallet": {
+    subtitle: "Smart Keyless Vault",
+    gradient: "from-blue-400/25 to-indigo-500/25 text-blue-300 border-blue-400/35",
+  },
+};
 
 const ActionModals = () => {
   const dispatch = useAppDispatch();
@@ -159,28 +185,59 @@ const ActionModals = () => {
     <Modal isOpen={activeModal !== null} onClose={handleClose} title={title} subtitle={subtitle}>
       {/* WALLET MODAL */}
       {activeModal === "wallet" && (
-        <div className="space-y-5">
+        <div className="space-y-6">
           {!wallet.isConnected ? (
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-              {walletProviders.map((provider) => (
-                <button
-                  key={provider}
-                  type="button"
-                  onClick={() => handleConnect(provider)}
-                  className="flex items-center justify-between px-4 py-3.5 rounded-xl bg-white/5 hover:bg-secondary/15 border border-white/15 hover:border-secondary text-left transition-all duration-200 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-secondary"
-                >
-                  <div className="flex items-center gap-3">
-                    <span className="w-9 h-9 rounded-lg bg-secondary/15 text-secondary flex items-center justify-center">
-                      <Wallet className="w-4 h-4" aria-hidden="true" />
-                    </span>
-                    <span className="font-poppins font-medium text-[15px] text-white">
-                      {provider}
-                    </span>
-                  </div>
-                  <span className="text-[12px] text-secondary font-medium">Connect</span>
-                </button>
-              ))}
-            </div>
+            <>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                {walletProviders.map((provider) => {
+                  const meta = PROVIDER_META[provider];
+                  return (
+                    <button
+                      key={provider}
+                      type="button"
+                      onClick={() => handleConnect(provider)}
+                      className="group relative flex items-center justify-between gap-3 p-4 rounded-2xl bg-white/[0.04] hover:bg-gradient-to-br hover:from-secondary/15 hover:to-p1nk/15 border border-white/12 hover:border-secondary/60 text-left transition-all duration-300 hover:-translate-y-0.5 hover:shadow-[0_12px_30px_rgba(0,246,255,0.14)] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-secondary"
+                    >
+                      <div className="flex items-center gap-3.5 min-w-0">
+                        <span
+                          className={`w-11 h-11 rounded-xl bg-gradient-to-br border flex items-center justify-center shrink-0 transition-transform duration-300 group-hover:scale-105 ${meta.gradient}`}
+                        >
+                          <Wallet className="w-5 h-5" aria-hidden="true" />
+                        </span>
+                        <div className="min-w-0">
+                          <div className="flex items-center gap-2">
+                            <span className="font-poppins font-semibold text-[15px] text-white truncate">
+                              {provider}
+                            </span>
+                            {meta.badge && (
+                              <span className="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-secondary/15 text-secondary border border-secondary/30 shrink-0">
+                                {meta.badge}
+                              </span>
+                            )}
+                          </div>
+                          <p className="text-[12px] text-dimWhite truncate mt-0.5">
+                            {meta.subtitle}
+                          </p>
+                        </div>
+                      </div>
+
+                      <ArrowRight
+                        className="w-4 h-4 text-dimWhite group-hover:text-secondary group-hover:translate-x-1 transition-all shrink-0"
+                        aria-hidden="true"
+                      />
+                    </button>
+                  );
+                })}
+              </div>
+
+              <div className="flex flex-wrap items-center justify-between gap-3 p-4 rounded-2xl bg-white/[0.03] border border-white/10 text-[12px] text-dimWhite">
+                <span className="inline-flex items-center gap-2 text-white/90 font-medium">
+                  <Lock className="w-4 h-4 text-secondary shrink-0" aria-hidden="true" />
+                  Non-custodial connection — we never access your private keys.
+                </span>
+                <span className="text-secondary font-semibold">4 Chains Ready</span>
+              </div>
+            </>
           ) : (
             <>
               <div className="p-4 rounded-xl bg-white/5 border border-secondary/30 flex items-center justify-between gap-3">
