@@ -430,14 +430,14 @@ const ActionModals = () => {
             <button
               type="button"
               onClick={() => dispatch(openModal({ modal: "wallet" }))}
-              className="flex-1 min-w-[160px] py-3 px-5 rounded-xl bg-blue-gradient text-primary font-semibold text-[14px] hover:opacity-95 transition-opacity cursor-pointer"
+              className="flex-1 min-w-[160px] h-12 inline-flex items-center justify-center px-5 rounded-xl bg-blue-gradient border border-transparent text-primary font-semibold text-[14px] hover:opacity-95 transition-opacity cursor-pointer"
             >
               Connect Wallet
             </button>
             <button
               type="button"
               onClick={() => dispatch(openModal({ modal: "get-started" }))}
-              className="flex-1 min-w-[160px] py-3 px-5 rounded-xl border border-white/25 hover:border-secondary text-white hover:text-secondary font-medium text-[14px] transition-colors cursor-pointer"
+              className="flex-1 min-w-[160px] h-12 inline-flex items-center justify-center px-5 rounded-xl border border-white/25 hover:border-secondary text-white hover:text-secondary font-medium text-[14px] transition-colors cursor-pointer"
             >
               Join Early Access
             </button>
@@ -564,14 +564,14 @@ const ActionModals = () => {
             <button
               type="button"
               onClick={handleClose}
-              className="py-2.5 px-5 rounded-xl border border-white/20 hover:border-secondary text-white hover:text-secondary text-[14px] font-medium transition-colors cursor-pointer"
+              className="h-11 min-w-[128px] inline-flex items-center justify-center px-5 rounded-xl border border-white/20 hover:border-secondary text-white hover:text-secondary text-[14px] font-medium transition-colors cursor-pointer"
             >
               Close
             </button>
             <button
               type="button"
               onClick={() => dispatch(openModal({ modal: "get-started" }))}
-              className="py-2.5 px-5 rounded-xl bg-blue-gradient text-primary text-[14px] font-semibold hover:opacity-95 transition-opacity cursor-pointer"
+              className="h-11 min-w-[128px] inline-flex items-center justify-center px-5 rounded-xl bg-blue-gradient border border-transparent text-primary text-[14px] font-semibold hover:opacity-95 transition-opacity cursor-pointer"
             >
               Get Started
             </button>
